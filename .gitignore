@@ -1,5 +1,17 @@
-# Byte-compiled / optimized / DLL files
+.env
+.venv/
 __pycache__/
+*.pyc
+node_modules/
+dist/
+media/
+*.sqlite3
+backups/
+*.dump
+
+frontend/test-results/
+frontend/playwright-report/
+# Byte-compiled / optimized / DLL files
 *.py[codz]
 *$py.class
 
@@ -10,7 +22,6 @@ __pycache__/
 .Python
 build/
 develop-eggs/
-dist/
 downloads/
 eggs/
 .eggs/
@@ -103,8 +114,6 @@ ipython_config.py
 
 # poetry
 #   Similar to Pipfile.lock, it is generally recommended to include poetry.lock in version control.
-#   This is especially recommended for binary packages to ensure reproducibility, and is more
-#   commonly ignored for libraries.
 #   https://python-poetry.org/docs/basic-usage/#commit-your-poetrylock-file-to-version-control
 # poetry.lock
 # poetry.toml
@@ -150,7 +159,6 @@ activemq-data/
 *.sage.py
 
 # Environments
-.env
 .envrc
 .venv
 env/
