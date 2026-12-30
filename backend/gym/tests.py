@@ -7,7 +7,21 @@ class AccessTests(TestCase):
         b=Branch.objects.create(name='Demo'); g=Group.objects.create(name='member'); u=User.objects.create_user('demo'); u.groups.add(g)
         Member.objects.create(branch=b,user=u,name='Own',phone='100'); Member.objects.create(branch=b,name='Other',phone='200')
         c=APIClient(); c.force_authenticate(u); r=c.get('/api/members/'); self.assertEqual(r.status_code,200); self.assertEqual(len(r.data),1)
-        self.assertEqual(c.get('/api/fee-records/').status_code,403)
+        from uuid import uuid4
+        from django.utils import timezone
+        from .models import Plan,Subscription,Invoice,Payment
+        today=timezone.localdate(); plan=Plan.objects.create(name='Demo',days=30,price=100)
+        payments=[]
+        for member in Member.objects.order_by('phone'):
+            sub=Subscription.objects.create(member=member,plan=plan,start=today,end=today,price=100)
+            invoice=Invoice.objects.create(subscription=sub,amount=100,due=today)
+            payments.append(Payment.objects.create(invoice=invoice,amount=100,mode='cash',reference=uuid4(),received_by=u))
+        own,other=payments
+        r=c.get('/api/fee-records/'); self.assertEqual(r.status_code,200)
+        self.assertEqual([row['id'] for row in r.data],[own.pk])
+        for path in ('','receipt/','printable/'):
+            self.assertEqual(c.get(f'/api/fee-records/{other.pk}/{path}').status_code,404)
+        self.assertEqual(c.post('/api/fee-records/',{},format='json').status_code,403)
     def test_anonymous_denied(self):
         self.assertEqual(APIClient().get('/api/members/').status_code,403)
 
